@@ -1,0 +1,133 @@
+{
+  "args": {
+    "env": "block",
+    "algo": "residual",
+    "rot": 0.0,
+    "mu": 0.0,
+    "sigma": 0.0,
+    "lam": 0.05,
+    "seed": 1,
+    "steps": 500000,
+    "eval_every": null,
+    "eval_episodes": null,
+    "burn_in": null,
+    "random_steps": null,
+    "expl_noise": 0.03,
+    "target_noise": 0.05,
+    "bonus": 0.5,
+    "kp": null,
+    "actor_reg": 0.1,
+    "lr": 0.0003,
+    "residual_scale": null,
+    "obs_orient": false,
+    "start_xy": null,
+    "start_z": null,
+    "tag": "_fig2c_b0.5_combo",
+    "out": null
+  },
+  "cfg": {
+    "scene": {
+      "task_center_xy": [
+        0.7,
+        0.0
+      ],
+      "platform_top": 0.77,
+      "friction": 0.4,
+      "standing_block": {
+        "size": [
+          0.03,
+          0.04,
+          0.12
+        ],
+        "chamfer": [
+          0.03,
+          0.008
+        ],
+        "chamfer_direction": "same",
+        "marker_width": 0.01,
+        "marker_rgba": [
+          1.0,
+          0.55,
+          0.1,
+          1.0
+        ],
+        "mass": 0.06
+      },
+      "gap": 0.034,
+      "held_block": {
+        "size": [
+          0.03,
+          0.04,
+          0.12
+        ],
+        "mass": 0.06
+      },
+      "goal_clearance": 0.01,
+      "home_clearance": 0.04
+    },
+    "env": {
+      "horizon": 50,
+      "frame_skip": 50,
+      "action_scale": 0.02,
+      "workspace_halfwidth": [
+        0.06,
+        0.06
+      ],
+      "workspace_z_margin": [
+        0.005,
+        0.05
+      ],
+      "rot_noise": 0.0,
+      "reward_lambda": 0.05,
+      "reward_bonus": 0.5,
+      "reward_mu": 1.0,
+      "success_dist": 0.01,
+      "success_tilt": 0.17,
+      "success_disp": 0.015,
+      "start_offset_xy": 0.04,
+      "start_offset_z": [
+        0.0,
+        0.0
+      ],
+      "obs_orientations": false,
+      "pos_obs_scale": 10.0,
+      "force_obs_scale": 0.1
+    },
+    "hand_controller": {
+      "mode": "direct",
+      "kp": 0.5,
+      "align_tol": 0.003,
+      "safety_margin": 0.01
+    },
+    "td3": {
+      "hidden": [
+        400,
+        300
+      ],
+      "actor_lr": 0.0003,
+      "critic_lr": 0.0003,
+      "batch_size": 128,
+      "discount": 0.99,
+      "tau": 0.005,
+      "policy_delay": 2,
+      "target_noise": 0.05,
+      "target_noise_clip": 0.125,
+      "expl_noise": 0.03,
+      "buffer_size": 1000000,
+      "actor_last_layer_init": 0.003,
+      "actor_reg": 0.1
+    },
+    "train": {
+      "total_steps": 500000,
+      "learning_starts": 1000,
+      "random_steps": 10000,
+      "residual_random_steps": 0,
+      "residual_scale": 1.0,
+      "residual_burn_in": 0,
+      "updates_per_step": 1,
+      "eval_every": 5000,
+      "eval_episodes": 20,
+      "checkpoint_every": 50000
+    }
+  }
+}

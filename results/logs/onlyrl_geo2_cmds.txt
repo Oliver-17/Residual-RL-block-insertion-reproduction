@@ -1,0 +1,6 @@
+python scripts/train.py --algo rl --rot 0 --seed 0 --steps 150000 --bonus 0.5 --tag _geo_slope17_2mm --set 'scene.standing_block.chamfer=[0.03, 0.017]' 2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo rl --rot 0 --seed 1 --steps 150000 --bonus 0.5 --tag _geo_slope17_2mm --set 'scene.standing_block.chamfer=[0.03, 0.017]' 2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo rl --rot 0 --seed 2 --steps 150000 --bonus 0.5 --tag _geo_slope17_2mm --set 'scene.standing_block.chamfer=[0.03, 0.017]' 2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo rl --rot 0 --seed 0 --steps 150000 --bonus 0.5 --tag _geo_slope25_2mm --set 'scene.standing_block.chamfer=[0.03, 0.025]' 2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo rl --rot 0 --seed 1 --steps 150000 --bonus 0.5 --tag _geo_slope25_2mm --set 'scene.standing_block.chamfer=[0.03, 0.025]' 2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo rl --rot 0 --seed 2 --steps 150000 --bonus 0.5 --tag _geo_slope25_2mm --set 'scene.standing_block.chamfer=[0.03, 0.025]' 2>&1 | grep --line-buffered -v -i warn

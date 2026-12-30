@@ -1,0 +1,47 @@
+__pycache__/
+*.pyc
+my_cmds.txt
+*.log
+docker/build.log
+
+# MuJoCo Menagerie is large; only the Sawyer model (assets/sawyer) is used
+assets/mujoco_menagerie/
+
+# course report files and screenshots
+results/report/
+results/snapshots/
+results/lambda/
+results/phase3/
+
+# training runs: keep only config.json and progress.csv of the Fig. 2 / 3 / 4 runs ...
+results/runs/**
+!results/runs/*/
+!results/runs/*/seed*/
+!results/runs/*/seed*/config.json
+!results/runs/*/seed*/progress.csv
+results/runs/*pilot*/
+results/runs/*_p1[12]_*/
+results/runs/pendulum_td3/
+results/runs/*geo_*/
+# ... plus the 500K networks of Q2, Q3 and Only RL (Fig. 2)
+!results/runs/*_fig2q_Q2/seed*/checkpoints/
+!results/runs/*_fig2q_Q3/seed*/checkpoints/
+!results/runs/*_fig2q_Q2rl/seed*/checkpoints/
+!results/runs/*_fig2q_Q2/seed*/checkpoints/step_500000.pt
+!results/runs/*_fig2q_Q3/seed*/checkpoints/step_500000.pt
+!results/runs/*_fig2q_Q2rl/seed*/checkpoints/step_500000.pt
+!results/runs/*_fig2q_Q3rl/seed*/checkpoints/
+!results/runs/*_fig2q_Q3rl/seed*/checkpoints/step_500000.pt
+results/runs/*_fig2q_Q1/
+results/runs/*_fig2q_Q4/
+
+# big per-episode csv files and backups
+results/fig2/reeval_episodes*.csv
+results/fig2/*bak*.csv
+
+# scripts that only build the course report (Word / PowerPoint)
+scripts/edit_group3_v*.py
+scripts/make_group3_docx.py
+scripts/_g3_helpers.py
+scripts/make_docx_figs.py
+scripts/make_deck.py

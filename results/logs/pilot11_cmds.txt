@@ -1,0 +1,12 @@
+python scripts/train.py --algo residual --rot 0.25 --seed 0 --steps 100000 --tag _p11_default  2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo residual --rot 0.25 --seed 1 --steps 100000 --tag _p11_default  2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo residual --rot 0.25 --seed 0 --steps 100000 --tag _p11_combo --expl-noise 0.03 --target-noise 0.05 --actor-reg 0.1 --lr 3e-4 2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo residual --rot 0.25 --seed 1 --steps 100000 --tag _p11_combo --expl-noise 0.03 --target-noise 0.05 --actor-reg 0.1 --lr 3e-4 2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo rl --rot 0.25 --seed 0 --steps 100000 --tag _p11_default  2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo rl --rot 0.25 --seed 1 --steps 100000 --tag _p11_default  2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo rl --rot 0.25 --seed 0 --steps 100000 --tag _p11_smallnoise --expl-noise 0.03 --target-noise 0.05 2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo rl --rot 0.25 --seed 1 --steps 100000 --tag _p11_smallnoise --expl-noise 0.03 --target-noise 0.05 2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo residual --rot 0 --seed 0 --steps 100000 --tag _p11_default  2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo residual --rot 0 --seed 1 --steps 100000 --tag _p11_default  2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo residual --rot 0 --seed 0 --steps 100000 --tag _p11_combo --expl-noise 0.03 --target-noise 0.05 --actor-reg 0.1 --lr 3e-4 2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo residual --rot 0 --seed 1 --steps 100000 --tag _p11_combo --expl-noise 0.03 --target-noise 0.05 --actor-reg 0.1 --lr 3e-4 2>&1 | grep --line-buffered -v -i warn

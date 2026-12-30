@@ -1,0 +1,3 @@
+python scripts/train.py --algo rl --rot 0 --seed 0 --steps 150000 --bonus 0.5 --tag _geo_slope8_3mm --set scene.gap=0.036 2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo rl --rot 0 --seed 1 --steps 150000 --bonus 0.5 --tag _geo_slope8_3mm --set scene.gap=0.036 2>&1 | grep --line-buffered -v -i warn
+python scripts/train.py --algo rl --rot 0 --seed 2 --steps 150000 --bonus 0.5 --tag _geo_slope8_3mm --set scene.gap=0.036 2>&1 | grep --line-buffered -v -i warn

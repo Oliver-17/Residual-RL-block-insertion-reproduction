@@ -1,0 +1,12 @@
+residual|0.25|0|_p11_default|
+residual|0.25|1|_p11_default|
+residual|0.25|0|_p11_combo|--expl-noise 0.03 --target-noise 0.05 --actor-reg 0.1 --lr 3e-4
+residual|0.25|1|_p11_combo|--expl-noise 0.03 --target-noise 0.05 --actor-reg 0.1 --lr 3e-4
+rl|0.25|0|_p11_default|
+rl|0.25|1|_p11_default|
+rl|0.25|0|_p11_smallnoise|--expl-noise 0.03 --target-noise 0.05
+rl|0.25|1|_p11_smallnoise|--expl-noise 0.03 --target-noise 0.05
+residual|0|0|_p11_default|
+residual|0|1|_p11_default|
+residual|0|0|_p11_combo|--expl-noise 0.03 --target-noise 0.05 --actor-reg 0.1 --lr 3e-4
+residual|0|1|_p11_combo|--expl-noise 0.03 --target-noise 0.05 --actor-reg 0.1 --lr 3e-4
