@@ -15,6 +15,8 @@
 
 repo 裡附了 Q2、Q3、Only RL（Q2、Q3 兩種設定）各 10 個 seed 訓練 500K 步後的網路，**不用重新訓練**就能跑模擬、重畫所有圖。
 
+**目錄**：[安裝](#0-安裝)｜[快速開始：用訓練好的網路](#快速開始直接用訓練好的網路不用訓練)｜[Fig. 2](#1-fig-2residual-rl-vs-only-rl積木不轉)｜[Fig. 3](#2-fig-3積木各自轉-020以及控制偏差-μ)｜[Fig. 4](#3-fig-4三種干擾各-10-個-seed--300k-步)｜[跑模擬的參數](#4-選-π_hq2-或-q3跑訓練好500k的模擬)｜[分工分析](#5-π_h-和-rl-的分工)
+
 ---
 
 ## 0. 安裝
@@ -32,6 +34,70 @@ docker build -t residualrl:latest docker/          # 第一次要先建 image，
 - 後面所有指令都是 `./docker/run.sh python ...` 的形式，跑完容器就會自動關掉。
 - 只打 `./docker/run.sh` 則會進入容器的命令列。
 - 電腦沒有 NVIDIA 顯示卡時，把 `docker/run.sh` 裡的 `--gpus all` 拿掉，然後用錄影片的方式看結果（見第 4 節）。
+
+## 快速開始：直接用訓練好的網路（不用訓練）
+
+repo 裡已經附了訓練 500K 步後的網路，裝好 Docker image 就能直接跑：
+
+```bash
+# π_H 自己做、Q2、Q3，各跑 20 回合，印出每回合結果和成功率
+./docker/run.sh python scripts/run_policy.py --policy pih --episodes 20
+./docker/run.sh python scripts/run_policy.py --policy Q2  --episodes 20
+./docker/run.sh python scripts/run_policy.py --policy Q3  --episodes 20
+
+# 開視窗看 Q2 怎麼插（需要螢幕）
+./docker/run.sh python scripts/run_policy.py --policy Q2 --view
+
+# 沒有螢幕：錄成影片
+./docker/run.sh env MUJOCO_GL=egl python scripts/run_policy.py --policy Q3 --episodes 5 --video results/videos/q3.mp4
+```
+
+輸出長這樣：
+
+```
+Q2 seed 0 @ 500K | r=0.0 mu=0.0 sigma=0.0
+  episode 0 (seed 10000): success  steps 12  return -0.85
+  ...
+success 9/10 = 90%   mean return -0.87
+```
+
+- **換一個網路**：每種設定都有 10 個訓練好的網路，用 `--seed 0`～`--seed 9` 選。
+- **換其他步數的存檔**：repo 只附 500K 的網路，`--step` 選其他步數要先自己訓練（第 1 節）。
+- **加干擾**：`--rot 0.2`、`--mu 0.1`、`--sigma 0.05` 可以在測試時加上 Fig. 4 的干擾。
+- **其他參數**：完整的參數表在第 4 節。
+
+網路檔放在：
+
+| 設定 | 路徑（`<n>` = 0～9） |
+|---|---|
+| Q2 Residual RL | `results/runs/residual_r0_mu0_sig0_lam0.05_fig2q_Q2/seed<n>/checkpoints/step_500000.pt` |
+| Q3 Residual RL | `results/runs/residual_r0_mu0_sig0_lam0.05_fig2q_Q3/seed<n>/checkpoints/step_500000.pt` |
+| Only RL（Q2 設定） | `results/runs/rl_r0_mu0_sig0_lam0.05_fig2q_Q2rl/seed<n>/checkpoints/step_500000.pt` |
+| Only RL（Q3 設定） | `results/runs/rl_r0_mu0_sig0_lam0.05_fig2q_Q3rl/seed<n>/checkpoints/step_500000.pt` |
+
+同一個資料夾裡的 `config.json` 是訓練時用的所有設定。在自己的 Python 程式裡載入：
+
+```python
+import json, torch
+from rrl.algos import TD3
+from rrl.envs import make_env
+
+run = "results/runs/residual_r0_mu0_sig0_lam0.05_fig2q_Q2/seed0"
+cfg = json.load(open(f"{run}/config.json"))["cfg"]
+env = make_env(residual=True, cfg=cfg)        # residual=True：環境裡會自動加上 π_H；Only RL 用 False
+agent = TD3(env.observation_space.shape[0], env.action_space.shape[0], cfg["td3"])
+agent.load_state_dict(torch.load(f"{run}/checkpoints/step_500000.pt", weights_only=True))
+
+wins = 0
+for i in range(10):
+    obs, _ = env.reset(seed=10000 + i)
+    done = False
+    while not done:
+        obs, r, term, trunc, info = env.step(agent.act(obs))   # agent 輸出 RL 的修正量，實際動作 = π_H + 修正量
+        done = term or trunc
+    wins += info["is_success"]
+print(f"success {wins}/10")
+```
 
 ### 只想重畫圖：一行就好
 
