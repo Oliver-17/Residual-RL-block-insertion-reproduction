@@ -45,8 +45,9 @@ repo 裡已經附了訓練 500K 步後的網路，裝好 Docker image 就能直�
 ./docker/run.sh python scripts/run_policy.py --policy Q2  --episodes 20
 ./docker/run.sh python scripts/run_policy.py --policy Q3  --episodes 20
 
-# 開視窗看 Q2 怎麼插（需要螢幕）
+# 開視窗看 Q2 怎麼插（需要螢幕）：一回合接一回合播，關掉視窗或按 Ctrl+C 才停
 ./docker/run.sh python scripts/run_policy.py --policy Q2 --view
+./docker/run.sh python scripts/run_policy.py --policy Q2 --view --speed 0.2   # 慢動作（0.2 倍速）
 
 # 沒有螢幕：錄成影片
 ./docker/run.sh env MUJOCO_GL=egl python scripts/run_policy.py --policy Q3 --episodes 5 --video results/videos/q3.mp4
@@ -287,6 +288,7 @@ python scripts/train.py --algo residual --steps 300000 $Q --actor-reg 0.1 --bonu
 | `--ep-seed` | 第一回合的隨機種子，第 i 回合用 `ep_seed + i`。三種方法用同一個值，起點就一樣，可以直接比 | 10000 |
 | `--rot` `--mu` `--sigma` | 測試時加上 Fig. 4 的干擾，看網路扛不扛得住 | 0 |
 | `--view` / `--video 檔名` | 開視窗看／錄影片 | 只印文字 |
+| `--speed` | 開視窗時的播放速度，1 = 實際速度（10 Hz） | 0.5 |
 
 - **一回合怎麼算**：一回合最多 50 步（10 Hz），成功就提早結束。
 - **成功的條件**（三個都要符合）：

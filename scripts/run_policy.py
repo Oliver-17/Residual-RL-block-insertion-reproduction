@@ -32,14 +32,16 @@ def main():
     ap.add_argument("--policy", choices=list(RUNS), required=True)
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--step", type=int, default=500000)
-    ap.add_argument("--episodes", type=int, default=10)
+    ap.add_argument("--episodes", type=int, default=None, help="default 10; with --view: keep going until the window is closed")
     ap.add_argument("--ep-seed", type=int, default=10_000)
     ap.add_argument("--rot", type=float, default=0.0)
     ap.add_argument("--mu", type=float, default=0.0)
     ap.add_argument("--sigma", type=float, default=0.0)
-    ap.add_argument("--view", action="store_true", help="open the MuJoCo viewer (real time)")
+    ap.add_argument("--view", action="store_true", help="open the MuJoCo viewer")
+    ap.add_argument("--speed", type=float, default=0.5, help="viewer playback speed, 1 = real time (10 Hz); default 0.5 = half speed")
     ap.add_argument("--video", default=None, help="write an mp4")
     a = ap.parse_args()
+    n_ep = a.episodes if a.episodes is not None else (10**9 if a.view else 10)
 
     run = Path("results/runs") / RUNS[a.policy] / f"seed{a.seed}"
     c = json.loads((run / "config.json").read_text()); cfg = c["cfg"]
@@ -63,10 +65,15 @@ def main():
         viewer = mujoco.viewer.launch_passive(base.model, base.data)
         viewer.cam.lookat[:] = base.goal + np.array([0, 0, 0.05])
         viewer.cam.distance, viewer.cam.azimuth, viewer.cam.elevation = 0.6, 90, -15
+        print("viewer open: close the window (or Ctrl+C here) to stop")
+        time.sleep(2.0)                        # give the window time to appear
     frames, wins, rets = [], 0, []
-    for i in range(a.episodes):
+    for i in range(n_ep):
         obs, _ = env.reset(seed=a.ep_seed + i)
         done, ret, t = False, 0.0, 0
+        if viewer:
+            if not viewer.is_running(): break
+            viewer.sync(); time.sleep(1.0)    # show the start pose
         if a.video: frames.append(env.unwrapped.render())
         while not done:
             t0 = time.time()
@@ -74,13 +81,14 @@ def main():
             done, ret, t = term or trunc, ret + r, t + 1
             if a.video: frames.append(env.unwrapped.render())
             if viewer:
-                if not viewer.is_running(): return
-                viewer.sync(); time.sleep(max(0.0, 0.1 - (time.time() - t0)))
+                if not viewer.is_running(): break
+                viewer.sync(); time.sleep(max(0.0, 0.1 / a.speed - (time.time() - t0)))
         wins += bool(info["is_success"]); rets.append(ret)
         if a.video: frames += [frames[-1]] * 10
         print(f"  episode {i} (seed {a.ep_seed + i}): {'success' if info['is_success'] else 'FAIL'}  steps {t}  return {ret:.2f}")
-        if viewer: time.sleep(1.0)
-    print(f"success {wins}/{a.episodes} = {wins / a.episodes:.0%}   mean return {np.mean(rets):.2f}")
+        if viewer: time.sleep(2.0)            # hold the final state
+    n_done = len(rets)
+    if n_done: print(f"success {wins}/{n_done} = {wins / n_done:.0%}   mean return {np.mean(rets):.2f}")
     if a.video:
         Path(a.video).parent.mkdir(parents=True, exist_ok=True)
         imageio.mimsave(a.video, frames, fps=10); print("wrote", a.video)
@@ -88,4 +96,7 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    try:
+        main()
+    except KeyboardInterrupt:
+        print("stopped")
