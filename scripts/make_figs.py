@@ -128,9 +128,23 @@ for key, name, ramp in [("c", "Q2", blues), ("c_q3", "Q3", greens)]:
     ax.set_title(f"Fig. 3(c)  control bias μ, {name} Residual RL"); ax.legend(ncol=2, loc="lower right")
     save(fig, f"fig3c_{name}")
 
-# ---------------------------------------------------------------- Fig. 4: success (ours) and average return (paper's metric)
+def term_return_rows(R="results"):
+    """Average return as evaluated during the Fig. 4 evaluation (episodes end on success, like training),
+    every episode counted. Q3's one-time success bonus (+0.5 per success) is taken out so that Q2, Q3 and pi_H
+    are scored by the same reward: return without bonus = return_mean - 0.5 * success (exact, it is paid once)."""
+    rows = []
+    for f, mp in ((f"{R}/fig4/eval.csv", {"pi_H": "pi_H", "residual": "Q2"}), (f"{R}/fig4/eval_fig4q3.csv", {"residual": "Q3"})):
+        for r in csv.DictReader(open(f)):
+            if r["method"] not in mp: continue
+            m = mp[r["method"]]
+            ret = float(r["return_mean"]) - (0.5 * float(r["success"]) if m == "Q3" else 0.0)
+            rows.append({"panel": r["panel"], "rot": r["rot"], "mu": r["mu"], "sigma": r["sigma"], "method": m,
+                         "seed": r["seed"], "retenv": ret})
+    return rows
+
+# ---------------------------------------------------------------- Fig. 4: success and average return (episodes end on success, Q3 without its bonus)
 d4 = json.load(open(f"{R}/fig4/fig4.json"))
-E = list(csv.DictReader(open(f"{R}/fig4/eval_return.csv")))
+E = term_return_rows(R)
 xkey = {"a": "rot", "b": "sigma", "c": "mu"}
 xl = {"a": "Rotation range r (rad)", "b": "Control noise σ", "c": "Control bias μ (σ = 0.05)"}
 tt = {"a": "(a) block rotation", "b": "(b) control noise", "c": "(c) control bias"}
@@ -156,7 +170,7 @@ for k in "abc":
             st.append(ci([np.mean(v) for v in per.values()]))
         st = np.array(st)
         band(ax, xs, st[:, 0], st[:, 1], st[:, 2], C[col], lab, ls=ls, clip=False); ax.plot(xs, st[:, 0], "o", color=C[col], ms=4)
-    ax.set_xlabel(xl[k]); ax.set_ylabel("Final average return (50 steps)"); ax.set_title(f"Fig. 4{tt[k]}: return"); ax.legend()
+    ax.set_xlabel(xl[k]); ax.set_ylabel("Average return (all episodes)"); ax.set_title(f"Fig. 4{tt[k]}: return"); ax.legend()
     save(fig, f"fig4{k}_return")
 
 # ---------------------------------------------------------------- pi_H vs RL share along the task (results/share/steps.csv)

@@ -113,7 +113,7 @@ print(f"success {wins}/10")
 | `fig3b.png` | Fig. 3(b)：積木隨機轉 0／±20° 時的學習曲線 |
 | `fig3c_Q2.png`、`fig3c_Q3.png` | Fig. 3(c)：不同控制偏差 μ 的學習曲線 |
 | `fig4{a,b,c}_success.png` | Fig. 4(a)(b)(c)：成功率對干擾大小 |
-| `fig4{a,b,c}_return.png` | Fig. 4(a)(b)(c)：平均回報對干擾大小（論文用的指標，固定 50 步） |
+| `fig4{a,b,c}_return.png` | Fig. 4(a)(b)(c)：平均回報對干擾大小（論文用的指標；成功就結束、所有回合平均，Q3 不含成功獎勵） |
 | `share_Q2.png`、`share_Q3.png` | π_H 和 RL 在任務各階段的出力比例 |
 
 下面第 1～3 節是「從頭訓練、評估、畫圖」的完整流程。全部從頭跑需要很多 CPU 時間，下表是在 i9（同時跑 10～12 個）上的估計：
@@ -242,13 +242,16 @@ python scripts/train.py --algo residual --steps 300000 $Q --actor-reg 0.1 --bonu
 ### 3.2 評估
 
 ```bash
-./docker/run.sh python scripts/eval_fig4.py --tag _fig4      # 成功率：Q2 和 π_H -> results/fig4/eval.csv
-./docker/run.sh python scripts/eval_fig4.py --tag _fig4q3    # 成功率：Q3        -> results/fig4/eval_fig4q3.csv
-./docker/run.sh python scripts/eval_fig4_return.py           # 平均回報（固定 50 步，跟論文一樣）-> results/fig4/eval_return.csv
+./docker/run.sh python scripts/eval_fig4.py --tag _fig4      # Q2 和 π_H -> results/fig4/eval.csv
+./docker/run.sh python scripts/eval_fig4.py --tag _fig4q3    # Q3        -> results/fig4/eval_fig4q3.csv
 ```
 
-- **成功率**：200K／250K／300K 三個存檔，各評估 100 回合，成功就結束回合。
-- **平均回報**：每回合固定跑 50 步、成功也不結束、不加成功獎勵，這樣才能跟論文的 return 比。
+- 200K／250K／300K 三個存檔各評估 100 回合，回合設定跟訓練時一樣：最多 50 步，成功就結束。每回合記下成功與否和回報。
+- **成功率**：所有回合裡成功的比例。
+- **平均回報**：所有回合（成功和失敗）的回報平均，對應論文 Fig. 4 的縱軸。
+  - Q2 和 Q3 只差在訓練時有沒有成功獎勵，所以畫圖時會把 Q3 的成功獎勵扣掉（回報 − 0.5 × 成功），三者用同一套分數比。
+  - 不扣的話，Q3 每個點會再高約 0.45。
+- r = 0 時 π_H 的平均回報是 −5.8，跟論文一樣。
 
 ### 3.3 畫圖
 
